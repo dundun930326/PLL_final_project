@@ -1,0 +1,51 @@
+Loop Filter Bandwidth Check
+===========================
+
+Scope:
+- Total output phase noise was not calculated.
+- Integrated jitter was not calculated.
+- Simulink was not used.
+
+Bandwidth Definitions:
+- Open-loop UGBW: frequency where abs(Hopen) crosses 1.
+- Closed-loop reference-path 3-dB BW: frequency where abs(Href/N) drops to 1/sqrt(2).
+- In this report, UGBW is a diagnostic and closed-loop 3-dB BW is reported separately.
+
+Loop Filter Expression:
+Zlf = (1 + s*R1*C1) / (s*(C1 + C2 + s*R1*C1*C2))
+
+PLL Parameters:
+fout = 2.5e+09 Hz
+fref = 2.5e+08 Hz
+N = 10
+KPD_double = 39.5 V/rad
+Cmaster = 1e-13 F
+Cslave = 4e-14 F
+SR_R = 3.10232e+10 V/s
+Kvco = 8e+07 Hz/V = 5.02655e+08 rad/s/V
+R1 = 10000 ohm
+C1 = 1e-09 F
+C2 = 3e-11 F
+Gm = 0.001 A/V
+
+Loop Filter Zero/Pole:
+wz = 100000 rad/s
+fz = 15915.5 Hz
+wp = 3.43333e+06 rad/s
+fp = 546432 Hz
+
+Loop Metrics:
+UGBW = 3.87428e+07 Hz
+raw phase at UGBW = -228.39 deg
+phase margin = -48.3905 deg
+unity-gain crossing count = 1
+unity-gain crossings Hz = 3.87428e+07 
+closed-loop 3-dB bandwidth = 4.80209e+07 Hz
+closed-loop peak magnitude = 1.54963 (3.805 dB)
+
+Gm for Target UGBW:
+target 1e+06 Hz: Gm_required = 6.79717e-07 A/V, verified UGBW = 1e+06 Hz, verified PM = 26.446 deg
+target 3e+06 Hz: Gm_required = 5.46057e-06 A/V, verified UGBW = 3e+06 Hz, verified PM = 6.131 deg
+target 5e+06 Hz: Gm_required = 1.50302e-05 A/V, verified UGBW = 5e+06 Hz, verified PM = -0.423 deg
+target 1e+07 Hz: Gm_required = 6.01988e-05 A/V, verified UGBW = 1e+07 Hz, verified PM = -9.904 deg
+target 2e+07 Hz: Gm_required = 0.00024605 A/V, verified UGBW = 2.00001e+07 Hz, verified PM = -24.249 deg

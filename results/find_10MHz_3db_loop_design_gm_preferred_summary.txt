@@ -1,0 +1,50 @@
+Find 10 MHz Closed-Loop 3-dB Loop Design with Gm Preference
+==========================================================
+
+Scope:
+- Total phase noise was not calculated.
+- Integrated jitter was not calculated.
+- Simulink was not used.
+
+PLL Parameters:
+Kvco_Hz_per_V = 2.86e+08 Hz/V
+Kvco_rad_per_s_per_V = 1.79699e+09 rad/s/V
+fref = 2.5e+08 Hz
+fout = 2e+10 Hz
+N = 80
+KPD_double = 39.5 V/rad
+Cmaster = 1e-13 F
+Cslave = 4e-14 F
+
+Target closed-loop 3-dB BW = 1e+07 Hz
+Gm hard minimum = 5e-05 A/V
+Gm preferred range = 5e-05 A/V to 0.0005 A/V
+Valid candidates meeting hard Gm, BW, PM, and peaking constraints = 78
+
+Conventions:
+H_PD_double includes KPD_double.
+Hopen = H_PD_double * Gm * Z_LF * Kvco_rad_per_s_per_V / (s*N).
+Z_LF = (1 + s*R1*C1) / (s*(C1 + C2 + s*R1*C1*C2)).
+Design target is closed-loop reference-path 3-dB BW, not UGBW.
+UGBW is reported only as a diagnostic.
+
+Recommended Design:
+R1 = 500 ohm
+C1 = 1.59155e-09 F
+C2 = 1.06174e-12 F
+Gm = 0.000108809 A/V
+fz = 200000 Hz
+fp = 3e+08 Hz
+actual closed-loop 3-dB BW = 9.99853e+06 Hz
+UGBW = 7.64333e+06 Hz
+phase margin = 77.1445 deg
+raw open-loop phase at UGBW = -102.856 deg
+closed-loop peaking = 0.19384 dB
+unity-gain crossings = 1
+BW error = 0.0147358 %
+Gm >= hard minimum = yes
+Gm within preferred range = yes
+PM > 45 deg = yes
+PM > 60 deg = yes
+peaking < 3 dB = yes
+C2 >= 50 fF = yes

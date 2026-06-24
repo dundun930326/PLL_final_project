@@ -1,0 +1,18 @@
+Divider Retimer Output Phase Noise Comparison Summary
+===================================================
+
+fout = 2e+10 Hz
+Integration range: 10 kHz to 40 MHz
+
+With retimer divider CSV: /Users/dunnnnn/Homework/pll_matlab/data/others/DIV_comparison/DIV_wi_retimer.csv
+Without retimer divider CSV: /Users/dunnnnn/Homework/pll_matlab/data/others/DIV_comparison/DIV_wo_retimer.csv
+
+With retimer source selection: div_comparison_with_retimer
+Without retimer source selection: div_comparison_without_retimer
+
+Plot uses raw divider phase-noise CSV data without transfer-function shaping.
+Jitter is integrated from total output phase noise after transfer-function shaping.
+
+With retimer total output jitter = 1.695477e-14 s = 16.955 fs, variance 4.539455e-06 rad^2
+Without retimer total output jitter = 1.745705e-14 s = 17.457 fs, variance 4.812398e-06 rad^2
+Jitter increase without retimer = 5.022779e-16 s = 0.502 fs

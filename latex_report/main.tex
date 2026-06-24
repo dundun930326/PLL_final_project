@@ -1,0 +1,494 @@
+% Compile with XeLaTeX
+\documentclass[10pt,a4paper,twocolumn]{article}
+
+% ---------- Chinese support ----------
+\usepackage[AutoFakeBold=true]{xeCJK}
+\setmainfont{Times New Roman}
+\IfFontExistsTF{Noto Serif CJK TC}
+  {\setCJKmainfont{Noto Serif CJK TC}}
+  {\setCJKmainfont{Songti TC}}
+
+% ---------- Page layout ----------
+\usepackage[
+    a4paper,
+    top=1cm,
+    bottom=1.35cm,
+    left=1cm,
+    right=1cm,
+    columnsep=0.55cm
+]{geometry}
+
+% ---------- Math / figures / tables ----------
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{float}
+\usepackage{dblfloatfix}
+\usepackage{balance}
+\usepackage{cite}
+
+% ---------- Compact section spacing ----------
+% \usepackage[compact]{titlesec}
+
+% hyperref 建議放在大部分 package 後面
+\usepackage[hidelinks]{hyperref}
+
+% TikZ for custom diagrams
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta, positioning}
+
+% ---------- Compact spacing ----------
+% 避免 two-column 為了左右欄底部對齊而把段落間距撐大
+\raggedbottom
+
+% 段落設定
+\setlength{\parskip}{0pt plus 0pt}
+\setlength{\parindent}{1em}
+
+% % section / subsection 上下間距
+% \titlespacing*{\section}{0pt}{0.65em}{0.35em}
+% \titlespacing*{\subsection}{0pt}{0.45em}{0.20em}
+% \titlespacing*{\subsubsection}{0pt}{0.35em}{0.15em}
+
+% 圖片 / 表格上下間距
+\setlength{\textfloatsep}{0.35em}
+\setlength{\floatsep}{0.25em}
+\setlength{\intextsep}{0.25em}
+\setlength{\abovecaptionskip}{0.75em}
+\setlength{\belowcaptionskip}{0.15em}
+
+% 公式上下間距
+\setlength{\abovedisplayskip}{0.35em}
+\setlength{\belowdisplayskip}{0.35em}
+\setlength{\abovedisplayshortskip}{0.25em}
+\setlength{\belowdisplayshortskip}{0.25em}
+
+% Caption style
+\captionsetup{
+    font=small,
+    labelfont=bf,
+    skip=2pt
+}
+% ---------- Compact section spacing without titlesec ----------
+
+% 段落設定
+\usepackage{indentfirst}
+\setlength{\parskip}{0pt plus 0pt}
+\setlength{\parindent}{2em}
+
+\makeatletter
+
+\renewcommand\section{\@startsection {section}{1}{\z@}%
+  {0.40em plus 0.08em minus 0.05em}% before section
+  {0.35em plus 0.05em}% after section
+  {\normalfont\Large\bfseries}}
+
+\makeatother
+
+
+\title{\vspace{-0.5em}\bfseries A 20-GHz PLL With 20.9-fs Random Jitter\\
+之架構分析與模擬結果對應\vspace{-0.5em}}
+\author{簡敦賢 \quad B11901194}
+\date{}
+
+\begin{document}
+
+\twocolumn[
+\maketitle
+\vspace{-1.5em}
+]
+
+\section{Introduction}
+
+
+% 高速 ADC、wireline receiver 與 clock generation 系統對時脈抖動極為敏感。當 operating frequency 進入數十 GHz 範圍時，數十 fs 等級的 random jitter 已足以影響 SNR 與有效解析度，因此 low-jitter PLL 便成為高速混合訊號系統中的基礎方塊。
+Zhao et al. 針對 20-GHz integer-N PLL 提出一組以 jitter reduction 為中心的設計方法：一方面藉由 DSPD 提升 phase-detector gain，另一方面利用 self-retimed divider 抑制 feedback path 的額外 phase noise，最後以合適的 loop bandwidth 在 reference path 與 VCO path 之間取得折衷 \cite{zhao2023jssc}.其 phase noise 在 10 kHz 至 40 MHz 積分範圍內可達 20.9 fs random jitter。
+
+% 與傳統 charge-pump PLL 相比，此論文的設計焦點不在頻率覆蓋範圍，而在於單一 20-GHz output 的低雜訊極限。論文量測結果顯示，其 PLL 在 10 kHz 至 40 MHz 積分範圍內可達 20.9 fs random jitter \cite{zhao2023jssc}。
+本報告依照論文架構整理和驗證各主要 block 的功能，並將目前已完成的模擬結果與論文圖表逐一對應，特別是 RBUF、divider retimer 與 total output phase noise contribution 的比較，並且在最後提出一個 lock-acquisition assist circuit 的改善方向，以加速 PLL 從 unlocked 狀態進入可鎖定區域的過程。
+
+\section{Circuit Description}
+
+整體架構可概括為 Reference $\rightarrow$ Reference Buffer $\rightarrow$ DSPD $\rightarrow$ Gm $\rightarrow$ Loop Filter $\rightarrow$ VCO $\rightarrow$ Divider $\rightarrow$ Feedback。Reference buffer 將晶振輸出的近似正弦波整形成較陡峭的切換邊緣，DSPD 則同時利用 rising edge 與 falling edge 進行取樣，使 phase-detection gain 高於 single-sampling 架構。Gm stage 與 loop filter 將 phase error 轉為 VCO control voltage，而 VCO 產生的 high-frequency clock 再透過 divider 與 non-overlap clock generation 回授至 phase detector \cite{zhao2023jssc}。Fig.~\ref{fig:overall_arch} 顯示本報告所對應的整體 PLL 架構。
+
+\begin{figure}[!htbp]
+    \centering
+    \includegraphics[width=0.98\columnwidth]{build/figs/circuits/overall.png}
+    \caption{Overall architecture of the 20-GHz PLL.}
+    \label{fig:overall_arch}
+\end{figure}
+
+如 Fig.~\ref{fig:overall_arch} 所示，此架構的核心思路是先以 reference buffer 與 DSPD 壓低 reference-related timing uncertainty，再透過 self-retimed divider 減少 feedback path 所引入的額外 phase noise，使系統中的主要 jitter budget 盡量集中於 reference path 與 VCO 這兩個較難避免的來源。
+
+% \subsection{Reference Buffer}
+
+% 論文指出，reference path 的 noise 並非單純由外部 crystal oscillator 決定；on-chip reference buffer 會將 device thermal noise、flicker noise 與 supply disturbance 轉換為 phase noise \cite{zhao2023jssc}。因此，當 input frequency 改變時，buffer 之 input slew rate 與 noise window 也會跟著改變，這正是 Fig.~\ref{fig:rbuf_cmp} 對應的模擬主題。
+
+\subsection{Double-Sampling Phase Detector}
+
+DSPD 的關鍵在於同時對 reference 之上升與下降邊緣取樣。這種 double-sampling 不僅提高 PD gain，也讓某些 RBUF 引入的擾動以 common-mode 形式進入後級，使其在差動轉單端的過程中受到抑制 \cite{zhao2023jssc}。換句話說，DSPD 不只是 gain enhancement block，也直接改變了 reference-related noise 如何映射到 PLL output。Fig.~\ref{fig:dspd_arch} 顯示 DSPD 的基本電路架構。
+
+\begin{figure}[!htbp]
+    \centering
+    \includegraphics[width=0.54\columnwidth]{build/figs/circuits/DSPD.png}
+    \caption{Simplified double-sampling phase-detector structure.}
+    \label{fig:dspd_arch}
+\end{figure}
+
+透過交錯控制的 sampling capacitors 與後級 Gm sensing，可在每一個 reference period 中擷取更多與 phase error 有關的資訊，因此相較於單次取樣的 phase detector，更有利於提升等效偵測增益。
+
+\subsection{Gm, Loop Filter, and VCO}
+
+在 closed-loop operation 中，Gm stage、loop filter 與 VCO 共同決定 noise shaping。論文選擇約 10-MHz 等級的 loop bandwidth，使 reference noise 與 VCO noise 的 trade-off 接近最佳化 \cite{zhao2023jssc}。
+為了因應 DSPD 的 rail-to-rail output，Gm stage 採用 source-degenerated complementary differential pair \cite{wang1999jssc} 以維持較穩定的 transconductance 與 linearity。
+VCO 則是採用論文中使用的 differential LC architecture 且搭配 2nd harmonic inductor，以達到較低的 phase noise \cite{zhao2023jssc}。
+
+\begin{figure}[!htbp]
+    \centering
+    \includegraphics[width=0.6\columnwidth]{build/figs/circuits/VCO.png}
+    \caption{ LC-VCO core and tank structure.}
+    \label{fig:vco_arch}
+\end{figure}
+
+其 free-running phase noise 除了受主動元件雜訊影響外，也高度依賴 tank 的 effective Q、varactor控制範圍與 parasitic loading，因此後續的 VCO subsection 會再以進一步解釋在此製程下的限制。
+
+\subsection{Self-Retimed Divider}
+
+Divider 是此論文另一個值得注意的 block。對多級非同步 divider 而言，若直接取其輸出作為 feedback clock，cell delay 與內部多級 switching noise 便會轉為 phase noise。Zhao et al. 因此使用 self-retimed divider，以額外 retiming flip-flops 將 divider output 重新對齊 VCO-derived timing \cite{zhao2023jssc}。Fig.~\ref{fig:divider_arch} 顯示 divider path 的基本 retiming 概念。
+
+\begin{figure}[!htbp]
+    \centering
+    \includegraphics[width=0.85\columnwidth]{build/figs/circuits/DIV.png}
+    \caption{Self-retimed divider structure.}
+    \label{fig:divider_arch}
+\end{figure}
+
+藉由在不同 division stage 之後引入 retiming flip-flops，可將多級 divider 的累積 timing error 重新對齊至受控時脈相位，降低 feedback clock 中由內部 cell delay 所轉換出的 phase fluctuation。
+
+另外，non-overlap clock generation network 會由 divider path 衍生出 DSPD 所需的多相控制訊號，以避免 charge sharing 與 sampling overlap 所導致的額外誤差。Fig.~\ref{fig:nonoverlap_arch} 顯示這個 non-overlap clock generation network 的基本實作。
+
+\begin{figure}[!htbp]
+    \centering
+    \includegraphics[width=0.85\columnwidth]{build/figs/circuits/Non_overlap.png}
+    \caption{Non-overlap clock generation network.}
+    \label{fig:nonoverlap_arch}
+\end{figure}
+
+因為真正影響 noise 是$\phi_1$ 和 $\bar{\phi}_1$ ，且此特別設計的 non-overlap 模塊不會增加這兩個訊號的雜訊，因此此輔助方塊將不出現在最終 output phase-noise contribution 中。
+
+\section{Simulation Results}
+
+\subsection{Reference Buffer}
+
+% Zhao et al. 在論文 Fig. 3 中比較 RBUF 於不同 reference frequency 下的 phase noise，並指出 integrated jitter 會隨 reference frequency 提升而下降 \cite{zhao2023jssc}。
+針對不同輸出頻率，進行 Reference Buffer phase-noise comparison 的結果如 Fig.~\ref{fig:rbuf_cmp} 所示。
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.98\columnwidth]{build/figs/rbuf_frequency_comparison_zoomed_paper_style_copy.png}
+    \caption{Reference buffer phase noise comparison}
+    \label{fig:rbuf_cmp}
+\end{figure}
+
+由 Fig.~\ref{fig:rbuf_cmp} 可見，不同 input frequency 下的 RBUF phase-noise curve 會隨 offset 位置呈現不同相對關係。在低 offset 區域，高頻輸入有較高的 Flicker noise；但在較高 offset 區域，高 reference frequency 對應較大的 input slew rate 與較短的等效 noise window，因此 phase-noise floor 有下降趨勢。此結果與論文對 RBUF noise-window 與 slew-rate trade-off 的分析相符，不同之處在於，此製程可以在更低的功耗下，達到更低的雜訊表現。不過，這可能是因為 ADFP 的 noise model 較不完整，抑或是因為目前只是在pre-layout simulation階段，再加入 layout parasitic 後可能會有不同的結果。
+
+\subsection{Divider}
+
+Fig.~\ref{fig:divider_cmp} 比較 divider output phase noise with and without retimer。presim 結果顯示，加入 retimer 後曲線整體下移，說明 retiming 對 feedback divider noise 有抑制效果。
+
+\begin{figure}[!htbp]
+    \centering
+    \includegraphics[width=0.85\columnwidth]{build/figs/divider_retimer_output_phase_noise_comparison_bold.png}
+    \caption{Divider phase noise comparison with and without retimer.}
+    \label{fig:divider_cmp}
+\end{figure}
+
+圖中藍色曲線為 with retimer，紅色曲線為 without retimer，可見 with-retimer curve 在整體 offset 範圍內均明顯較低。Zhao et al. 的模擬結果中約有 16 dB reduction，和目前 pre-layout simulation 的約 10 dB reduction 同屬於 retimer 對 divider noise 有顯著抑制的趨勢，但兩者之間的差異可能來自於製程、divider architecture、retimer design 與模擬 setup 等多種因素。
+
+\subsection{VCO}
+
+由於 ADFP 中沒有電感和電容的 model，因此這次模擬使用了較為理想化的 LC tank model，並以不同的 inductor series resistance 來模擬 tank-Q ，以盡量貼近論文的雜訊水平。
+Fig.~\ref{fig:inductor_q} 顯示不同 inductor-loss setting 下的 tank impedance frequency response。
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.85\columnwidth]{build/figs/inductor_Q_with_diff_LRS.png}
+    \caption{Tank response under different inductor-loss settings.}
+    \label{fig:inductor_q}
+\end{figure}
+
+模擬結果顯示較大的 inductor series resistance 會降低 effective Q，使 tank impedance peak 下降，進而惡化 free-running phase noise。由此基礎下，我們得到當 93pH inductor series resistance 為 0.9 $\Omega$ 時，tank 的 Q 值為 13.9 和論文提到\cite{Zhao2022Thesis}的 14.5 較為相近。我們以此為基準，推算出 VCO tail 端的 2nd harmonic inductor (160 pH) 其 series resistance 約為 1.55  $\Omega$ 。用此電感 model 進行 VCO free-running phase noise 的模擬，phase noise 於 1 MHz offset 處約為 -112.7 dBc/Hz，Kvco 為 120 MHz/V，總電流消耗為 5.763 mW。
+
+\begin{figure}[!htbp]
+    \centering
+    \includegraphics[width=0.99\columnwidth]{build/figs/vco_free_running_phase_noise_bold.png}
+    \caption{Free-running VCO phase-noise comparison.}
+    \label{fig:vco_free_running}
+\end{figure}
+
+Fig.~\ref{fig:vco_free_running} 可以見到雖然在 Tank 的 Quality factor上已經十分相近，但兩者之間的雜訊存在差異，可能原因包括 製程參數的不同、目前過於理想的 inductor model 、layout parasitic，且在功耗上也有差異，難以 tune 到和論文相同的 noise spectrum，但也足以進行後續的分析。
+
+\subsection{Phase-Domain Analysis}
+
+在進入完整的輸出雜訊組成之前，此段落先以 phase-domain model 將 reference、RBUF、DSPD、Gm、VCO、divider 與 prescaler 的雜訊統一投影到 PLL output。Table~\ref{tab:tf_params} 整理目前 loop transfer function 的主要參數，這些參數是根據目前的模擬 setup 與 loop filter design 得到的，並且與論文中針對 reference/VCO trade-off 所選擇的 10-MHz 等級 loop bandwidth 對應 \cite{zhao2023jssc}。
+
+\begin{table}[H]
+    \centering
+    \caption{Phase-domain and loop-filter parameters used in this work.}
+    \label{tab:tf_params}
+    \renewcommand{\arraystretch}{1.05}
+    \scriptsize
+    \setlength{\tabcolsep}{2.5pt}
+    \begin{tabularx}{\columnwidth}{
+        >{\raggedright\arraybackslash}p{1.35cm}
+        >{\centering\arraybackslash}X
+        >{\raggedright\arraybackslash}p{1.35cm}
+        >{\centering\arraybackslash}X}
+        \toprule
+        Parameter & Value & Parameter & Value \\
+        \midrule
+        $f_{\mathrm{out}}$ & 20 GHz
+        & $f_{\mathrm{ref}}$ & 250 MHz \\
+
+        $N$ & 80
+        & $G_m$ & 110 $\mu$S \\
+
+        $K_{\mathrm{VCO}}$ & 120 MHz/V
+        & $SR_R$ & 30 GV/s
+        \\
+        $K_{\mathrm{PD}}$ & 38.20 V/rad
+        & $R_1$ & 1 k$\Omega$ \\
+
+        $C_1$ & 350 pF
+        & $C_2$ & 3.77 pF \\
+
+        $R_{\mathrm{iso}}$ & 7.5 k$\Omega$
+        & $C_{\mathrm{iso}}$ & 0.5 pF \\
+
+        UGBW & 5.55 MHz
+        & Phase margin & 62.4$^\circ$ \\
+
+        CL 3-dB BW & 10 MHz
+        & Integ. range & 10 k--40 MHz \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+其中 DSPD gain 為
+\(
+K_{\mathrm{PD}} = SR_R / (\pi f_{\mathrm{ref}})
+\)
+來描述 reference slew rate 對 phase-detection gain 的影響，而 DSPD pole 則由 $C_{\mathrm{slave}}/(C_{\mathrm{master}}f_{\mathrm{ref}})$ 決定。因此目前採用的 PD transfer function 可寫為
+\begin{equation}
+H_{\mathrm{PD}}(j\omega)
+=
+K_{\mathrm{PD}}
+\frac{1}{1+j\omega\tau_{\mathrm{PD}}}
+e^{-j\omega T_{\mathrm{REF}}/2}
+\frac{\sin(\omega T_{\mathrm{REF}}/2)}
+{\omega T_{\mathrm{REF}}/2}.
+\end{equation}
+
+Loop filter 與 tune node 則使用 two-node isolation model。Node A 由 $C_2$ 對地、串聯 $R_1$-$C_1$ 支路對地，以及通往 Node B 的 $R_{\mathrm{iso}}$ 所組成；Node B 則以 $C_{\mathrm{iso}}$ 對地，並作為 VCO tune node。
+
+DSPD noise 先除以 $\lvert H_{\mathrm{PD}}\rvert^2$ 等效回 phase-domain，再透過 $H_{\mathrm{ref}}$ 投影到 output。Gm noise 原始單位為 A$^2$/Hz，因此先除以 $G_m^2$ 轉為等效 V$^2$/Hz，再同樣經由 $\lvert H_{\mathrm{PD}}\rvert^2$ 與 $H_{\mathrm{ref}}$ 轉換到 output phase noise。由 Table~\ref{tab:tf_params} 可見，此結果顯示目前 model 的 unity-gain bandwidth 約為 5.55 MHz，phase margin 約為 62.4 度，而 closed-loop 3-dB bandwidth 約為 10 MHz，與論文針對 reference/VCO trade-off 所選擇的 10-MHz 等級 loop bandwidth 對應。
+
+\subsection{Output Phase Noise}
+
+在前一節中已針對 Loop Behavior 進行 phase domain 上的 modeling ，本節進一步將 VCO 與 reference、RBUF、DSPD、Gm、divider、prescaler 等 noise sources 一併投影到 PLL output，觀察各 block 對 total output phase noise 的相對貢獻。Fig.~\ref{fig:output_contrib} 為本報告目前最完整的雜訊模擬結果。
+
+\begin{figure}[!htbp]
+    \centering
+    \includegraphics[width=0.98\columnwidth]{build/figs/combined_output_phase_noise_zoomed_paper_style.png}
+    \caption{Output phase-noise contribution from each noise source.}
+    \label{fig:output_contrib}
+\end{figure}
+
+圖中包含 Reference、RBUF、DSPD、Gm、VCO、Divider、Prescaler 以及 Total output phase noise。由 summary file 可得，在 10 kHz 至 40 MHz 的積分範圍內，Reference、RBUF、DSPD、Gm、VCO、Divider 與 Prescaler 所對應的 output jitter 分別約為 8.48 fs、3.16 fs、2.78 fs、5.38 fs、12.53 fs、3.11 fs 與 1.42 fs，而 total output jitter 約為 16.95 fs。由此可見，VCO 是最大的 single contributor，而 reference path 仍然顯著。不過，這裡的結果仍屬 presim，並不應直接與論文的晶片量測數據作優劣比較。
+
+% \vspace{60em}
+
+\begin{table}[H]
+    \centering
+    \caption{Power and output jitter contribution of each subblock. }
+    \label{tab:power_jitter}
+    \renewcommand{\arraystretch}{1.08}
+    \scriptsize
+    \setlength{\tabcolsep}{2.0pt}
+    \begin{tabularx}{\columnwidth}{l
+        >{\centering\arraybackslash}X
+        >{\centering\arraybackslash}X
+        >{\centering\arraybackslash}X
+        >{\centering\arraybackslash}X}
+        \toprule
+        Block
+        & Power
+        & Paper power
+        & Jitter
+        & Paper jitter \\
+        & (mW)
+        & (mW)
+        & 10 k--40 MHz (fs)
+        & contrib. (fs) \\
+        \midrule
+        Reference
+        & --
+        & external XO
+        & 8.48
+        & 10 \\
+
+        RBUF
+        & 0.13
+        & 1.3
+        & 3.16
+        & 6.2 \\
+
+        DSPD / Gm
+        & 0.21
+        & $\sim$0.3
+        & 2.78 / 5.38
+        & 2.1 / n.r. \\
+
+        VCO
+        & 5.76
+        & 7.2
+        & 12.53
+        & 15 \\
+
+        Divider
+        & 0.40
+        & 1.8
+        & 3.11
+        & 3 \\
+
+        Prescaler
+        & 0.17
+        & 1.4
+        & 1.42
+        & 2.6 \\
+
+        \midrule
+        \textbf{Total}
+        & \textbf{6.67}
+        & \textbf{12}
+        & \textbf{16.95}
+        & \textbf{20.86} \\
+        \bottomrule
+    \end{tabularx}
+
+    \vspace{2pt}
+    \raggedright
+    \scriptsize
+    n.r.: not reported separately.
+\end{table}
+
+由 Table~\ref{tab:power_jitter} 可見，VCO 同時是目前模型中最大的 on-chip power consumer 與最大的 output jitter contributor。Reference 不屬於 on-chip power budget，但仍提供顯著的 output jitter contribution。Gm/DSPD/LF 的功耗相對較小，但其 noise contribution 仍不可忽略，表示在 low-jitter PLL 中，PD/Gm interface 仍需納入 system-level noise budget。
+
+\subsection{Output Spectrum}
+
+Fig.~\ref{fig:spur} 顯示鎖定時在 20 GHz 附近的 output spectrum，用來展示 spur / sideband behavior。
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.80\columnwidth]{build/figs/output_spectrum_with_ref_spur.png}
+    \caption{Simulated output spectrum around 20 GHz.}
+    \label{fig:spur}
+\end{figure}
+
+由圖可見，主載波位於約 20 GHz，且其附近仍可觀察到 spur 與 sideband 成分。reference spur 為約 $-58$ dBc，而兩倍 reference spur 約為 $-70.2$ dBc。
+
+\section{Comparison and Discussion}
+
+Table~\ref{tab:comparison} 此表格比較論文\cite{zhao2023jssc}與最後 presim 結果。以 RMS jitter 而言，目前得到 16.95 fs。但由於 PVT、layout parasitic、尚未完全補齊，因此較合理的解讀是：目前模型已能呈現與論文一致的主要 noise 分佈，並可用於說明各 sub-block 對 total output phase noise 的相對影響。
+
+\begin{table}[H]
+    \centering
+    \caption{Performance comparison between paper and this presim work.}
+    \label{tab:comparison}
+    \renewcommand{\arraystretch}{1.12}
+    \scriptsize
+    \setlength{\tabcolsep}{3pt}
+    \begin{tabularx}{\columnwidth}{>{\centering\arraybackslash}p{1.8cm} >{\centering\arraybackslash}X >{\centering\arraybackslash}X}
+        \toprule
+        Metric & Zhao et al. \cite{zhao2023jssc} & This work (presim) \\
+        \midrule
+        Ref. Freq.  & 250 MHz & 250 MHz  \\
+        Freq. Range & 20 GHz  & 20 GHz \\
+        RMS Jitter & 20.9 fs & 16.95 fs \\
+        Integ. range & 10 k--40 MHz & 10 k--40 MHz \\
+        Ref. Spur (dBc) & $-66$ dBc & $-58$ dBc  \\
+        Power (mW) & 12 & 6.67 \\
+        Tech. & 28 nm & 16 nm FinFET ADFP \\
+        FoM (dB) & $-262.8$ & $-267.2$ \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+需要注意的是，Table 3 的比較並不代表本設計已優於此 paper \cite{zhao2023jssc} 的晶片量測結果。本文結果仍屬於 ADFP 環境下的 pre-layout simulation，inductor/capacitor model、layout parasitic、supply noise 以及完整 PVT variation 尚未完全納入。因此目前較低的 jitter 與 power 較適合解讀為模型已重現論文中的主要 noise-shaping trend，而非代表實際晶片性能優於原論文。
+
+\section{Proposed Improvement}
+\subsection{Rail-Detection-Based Lock-Acquisition Assist}
+
+雖然 double-sampling PLL 在鎖定狀態下能提供極高的 phase-detection gain 並壓低 reference-related noise，但在 loop 尚未鎖定或遭受大型瞬態擾動時，其架構與參數限制存在固有的缺點。若 feedback clock 與 reference clock 的 edge 相位差過大，DSPD 的取樣點將長時間落在 $V_{\mathrm{DD}}$ 或 $V_{\mathrm{SS}}$ 附近的 rail region。在此狀態下，sampled voltage 幾乎處於恆定值，無法反映實質的 phase error，導致 phase detector 進入大信號的 dead zone。
+
+更棘手的是，在 10-MHz 等級的 loop bandwidth 限制下，高 DSPD gain 與已經極致壓縮的 $K_{\mathrm{VCO}}$ 仍會迫使 loop filter 需要極大的電容來維持系統穩定度。若此時 $G_{\mathrm{m}}$ 級的轉導值設定過高，等效電容將輕易超越 nF 等級而難以整合於晶片內。因此，本設計只能使用小的 $G_{\mathrm{m}}$ bias current 來嚴格限制轉導級的增益，這卻導致 PLL 在 lock acquisition 階段僅能提供微小的 slew rate 對 control voltage 進行 slewing，使得頻率調整極為緩慢，嚴重拖慢了整個 PLL 的鎖定歷程。
+
+針對此一痛點，本報告提出一組 rail-detection-based lock-acquisition assist circuit，其電路架構如 Fig.~\ref{fig:fast_lock_circuit} 所示。此輔助電路的核心機制在於即時監控 GM cell 的 input node 訊號。當系統發生嚴重失鎖，導致 sampled voltage 高於 $0.95V_{\mathrm{DD}}$ 時，threshold detector 會判定取樣點已陷入 stuck-at-rail 的不靈敏區域。此時，輔助電路會立即啟動並導通額外的多電流路徑，直接對 loop filter 注入大電流。此強制的大電流源會迫使 VCO control voltage ($V_{\mathrm{ctrl}}$) 往特定方向快速移動。
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.6\columnwidth]{build/figs/fast_lock_assist_circuit.png}
+\caption{Proposed rail-detection-based lock-acquisition assist circuit.}
+\label{fig:fast_lock_circuit}
+\end{figure}
+
+當 sampled voltage 因快速的頻率修正而離開 rail region，掉回 $0.05V_{\mathrm{DD}}$ 至 $0.95V_{\mathrm{DD}}$ 之間的 transition region 時，即代表取樣點已重返原本 DSPD 的線性偵測範圍。此時，輔助電路的多電流路徑會迅速關閉退場，將主導權完整交還給原本的低雜訊 DSPD/Gm/loop-filter 路徑。由於輔助路徑只在 sampled node 接近 rail region 時短暫啟動，因此在正常鎖定狀態下不參與 small-signal phase detection。換句話說，locked-state 的 loop transfer function、loop bandwidth 與主要 noise path 仍由原本 DSPD/Gm/loop-filter 決定。本方法主要改善的是 large-signal acquisition behavior，而不是重新最佳化 locked-state jitter。
+
+\subsection{Simulation Results}
+
+為了驗證此機制的有效性，Fig.~\ref{fig:fast_lock_tran} 模擬了 $V_{\mathrm{ctrl}}$ 在遭受大電流注入擾動後的 transient behavior 與回復歷程。在相同的大型擾動條件下，原本的架構需要約 $1.65~\mu\mathrm{s}$ 才能緩慢滑回鎖定區域；而在導入本設計的 rail-detection 輔助電路後，藉由多電流路徑的加速充/放電，回復時間顯著縮短至約 $0.55~\mu\mathrm{s}$。
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.98\columnwidth]{build/figs/fast_lock_vctrl_transient.png}
+\caption{Simulated $V_{\mathrm{ctrl}}$ transient under a large current-injection disturbance and recovery toward the locked region.}
+\label{fig:fast_lock_tran}
+\end{figure}
+
+整體而言，此回復時間成功縮短為原本的三分之一。模擬結果證實，此 rail-detection 機制配合暫態多電流注入，能在系統進入 dead zone 時提供額外的 correction current，大幅優化 pre-lock 階段與 large-disturbance 下的 lock recovery 速度，同時維持 locked-state 的低雜訊路徑。
+
+\begin{table}[H]
+    \centering
+    \caption{Recovery-time comparison.}
+    \label{tab:lock_recovery}
+    \renewcommand{\arraystretch}{1.1}
+    \scriptsize
+    \setlength{\tabcolsep}{18pt}
+    \begin{tabular}{cc}
+        \toprule
+        Case & Recovery time \\
+        \midrule
+        Original structure & 1.65 $\mu$s \\
+        With proposed assist & 0.55 $\mu$s \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+
+
+
+\section{Conclusion}
+
+本報告完成 Zhao et al. 20-GHz low-jitter PLL 的架構整理與 presim 對應分析。模擬結果顯示，RBUF、DSPD/Gm、VCO 與 self-retimed divider 都會影響最終 output phase noise，其中 VCO 仍是主要 noise contributor，而 reference path 與 PD/Gm interface 也不能忽略。整體結果已能呈現論文架構中的主要 noise-shaping 趨勢。除此之外，本報告針對 double-sampling PLL 在 acquisition phase 可能 sample 到 power rail、導致 phase information 不足的問題，提出 rail-detection-based lock-acquisition assist circuit。此電路只在 sampled node 接近 rail region 時啟動，暫時對 loop filter 注入較大的 correction current；當取樣點回到 transition region 後便關閉，PLL 回到原本的 low-noise path。模擬結果顯示，此方法可將 large-disturbance 後的 lock recovery time 縮短至約原本的三分之一，因此主要改善的是 lock acquisition 與 disturbance recovery speed，而不是改變 locked-state phase-noise path。
+
+
+\bibliographystyle{IEEEtran}
+\bibliography{refs}
+
+\balance
+\end{document}

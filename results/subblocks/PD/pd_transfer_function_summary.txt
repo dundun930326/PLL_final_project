@@ -1,0 +1,17 @@
+Double-Sampling PD Transfer Function Summary
+============================================
+
+Convention:
+H_PD_double includes KPD_double, so the open-loop transfer function does not multiply by another Kpd.
+
+fREF = 2.5e+08 Hz
+KPD_double = 38.1972 V/rad
+SR_R = 3e+10 V/s
+Cmaster = 1e-13 F
+Cslave = 4e-14 F
+tau_PD = 1.6e-09 s
+f_PD_pole = 9.94718e+07 Hz
+
+|H_PD_double(j2pi*1e+06 Hz)| = 38.1943 V/rad (31.640 dB)
+|H_PD_double(j2pi*1e+07 Hz)| = 37.9057 V/rad (31.574 dB)
+|H_PD_double(j2pi*1e+08 Hz)| = 20.3873 V/rad (26.187 dB)

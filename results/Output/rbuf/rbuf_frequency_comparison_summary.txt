@@ -1,0 +1,12 @@
+RBUF Frequency Comparison Summary
+===============================
+
+Source CSV: /Users/dunnnnn/Homework/pll_matlab/data/others/RBUF_frequency/RBUF_total.csv
+Plot uses raw RBUF phase-noise CSV data without transfer-function shaping.
+
+Curves included:
+- 250 MHz
+- 150 MHz
+- 100 MHz
+- 80 MHz
+- 40 MHz

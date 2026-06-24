@@ -1,0 +1,9 @@
+VCO Free-Running Noise Summary
+=============================
+
+Source CSV: /Users/dunnnnn/Homework/pll_matlab/data/VCO_new.csv
+Plot uses updated modeled VCO phase noise from VCO_new.csv.
+Offset range: 10000 Hz to 1e+08 Hz
+Reference paper trace uses the provided 16 digitized points, interpolated linearly in dBc/Hz versus log10(offset frequency) onto the existing grid.
+Reference paper trace: 401 grid points from 10000 Hz to 1e+08 Hz
+Old simplified model remains available via mode: old_simplified

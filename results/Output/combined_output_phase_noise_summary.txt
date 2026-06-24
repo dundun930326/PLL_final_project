@@ -1,0 +1,23 @@
+Combined PLL Output Phase Noise Summary
+=======================================
+
+fout = 2e+10 Hz
+Integration ranges: 10 kHz to 40 MHz and 10 kHz to 100 MHz
+
+Reference output jitter 10 kHz to 40 MHz = 8.483580e-15 s = 8.484 fs, variance 1.136523e-06 rad^2
+Reference output jitter 10 kHz to 100 MHz = 8.494911e-15 s = 8.495 fs, variance 1.139561e-06 rad^2
+RBUF output jitter 10 kHz to 40 MHz = 3.163219e-15 s = 3.163 fs, variance 1.580077e-07 rad^2
+RBUF output jitter 10 kHz to 100 MHz = 3.166782e-15 s = 3.167 fs, variance 1.583638e-07 rad^2
+DSPD output jitter 10 kHz to 40 MHz = 2.774909e-15 s = 2.775 fs, variance 1.215954e-07 rad^2
+DSPD output jitter 10 kHz to 100 MHz = 2.775293e-15 s = 2.775 fs, variance 1.216291e-07 rad^2
+Gm output jitter 10 kHz to 40 MHz = 5.379136e-15 s = 5.379 fs, variance 4.569248e-07 rad^2
+Gm output jitter 10 kHz to 100 MHz = 5.380059e-15 s = 5.380 fs, variance 4.570816e-07 rad^2
+VCO output jitter 10 kHz to 40 MHz = 1.093808e-14 s = 10.938 fs, variance 1.889303e-06 rad^2
+VCO output jitter 10 kHz to 100 MHz = 1.105268e-14 s = 11.053 fs, variance 1.929102e-06 rad^2
+Divider output jitter 10 kHz to 40 MHz = 3.111792e-15 s = 3.112 fs, variance 1.529117e-07 rad^2
+Divider output jitter 10 kHz to 100 MHz = 3.114102e-15 s = 3.114 fs, variance 1.531389e-07 rad^2
+Prescaler output jitter 10 kHz to 40 MHz = 1.418154e-15 s = 1.418 fs, variance 3.175896e-08 rad^2
+Prescaler output jitter 10 kHz to 100 MHz = 1.418268e-15 s = 1.418 fs, variance 3.176407e-08 rad^2
+
+Total output jitter 10 kHz to 40 MHz = 1.580975e-14 s = 15.810 fs, variance 3.947024e-06 rad^2
+Total output jitter 10 kHz to 100 MHz = 1.589686e-14 s = 15.897 fs, variance 3.990640e-06 rad^2

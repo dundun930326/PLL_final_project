@@ -1,0 +1,29 @@
+function style = output_comparison_plot_style()
+%OUTPUT_COMPARISON_PLOT_STYLE Shared typography/layout for divider comparison plots.
+style = struct();
+style.FigurePosition = [100 100 980 560];
+style.AxisFontSize = 12;
+style.LabelFontSize = 14;
+style.TitleFontSize = 15;
+style.LegendFontSize = 11;
+style.PaperLegendFontSize = 11;
+style.LegendLocation = 'northeast';
+style.PaperLegendLocation = 'northeast';
+style.LineWidth = 2.6;
+style.PaperLineWidth = 3.0;
+style.BoldLineWidth = 3.8;
+style.WithRetimerColor = [0.00 0.45 0.74];
+style.WithoutRetimerColor = [1.00 0.00 0.00];
+style.WithRetimerLineStyle = '-';
+style.WithoutRetimerLineStyle = '-';
+style.XLabel = 'Offset Frequency (Hz)';
+style.YLabel = 'Divider Phase Noise (dBc/Hz)';
+style.Title = '';
+style.WithRetimerLabel = 'With retimer';
+style.WithoutRetimerLabel = 'Without retimer';
+style.YLim = [-160 -105];
+style.BoldAxisFontSize = 22;
+style.BoldLabelFontSize = 28;
+style.BoldTitleFontSize = 30;
+style.BoldLegendFontSize = 27.5;
+end

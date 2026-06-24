@@ -1,0 +1,44 @@
+Find 10 MHz Closed-Loop 3-dB Loop Design
+========================================
+
+Scope:
+- Total phase noise was not calculated.
+- Integrated jitter was not calculated.
+- Simulink was not used.
+
+PLL Parameters:
+Kvco_Hz_per_V = 2.86e+08 Hz/V
+Kvco_rad_per_s_per_V = 1.79699e+09 rad/s/V
+fref = 2.5e+08 Hz
+fout = 2e+10 Hz
+N = 80
+KPD_double = 39.5 V/rad
+Cmaster = 1e-13 F
+Cslave = 4e-14 F
+
+Conventions:
+H_PD_double includes KPD_double.
+Hopen = H_PD_double * Gm * Z_LF * Kvco_rad_per_s_per_V / (s*N).
+Z_LF = (1 + s*R1*C1) / (s*(C1 + C2 + s*R1*C1*C2)).
+Design target is closed-loop reference-path 3-dB BW, not UGBW.
+UGBW is reported only as a diagnostic.
+
+Target closed-loop 3-dB BW = 1e+07 Hz
+
+Recommended Design:
+R1 = 5000 ohm
+C1 = 6.3662e-11 F
+C2 = 1.59554e-13 F
+Gm = 1.04472e-05 A/V
+fz = 500000 Hz
+fp = 2e+08 Hz
+actual closed-loop 3-dB BW = 1.00043e+07 Hz
+UGBW = 7.33964e+06 Hz
+phase margin = 74.4966 deg
+raw open-loop phase at UGBW = -105.503 deg
+closed-loop peaking = 0.46889 dB
+unity-gain crossings = 1
+BW error = 0.0428586 %
+acceptable PM > 45 deg = yes
+preferred PM > 60 deg = yes
+preferred peaking < 3 dB = yes

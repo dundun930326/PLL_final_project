@@ -1,0 +1,145 @@
+PLL Subblock Noise and Transfer Function Plot Summary
+====================================================
+
+PLL Parameters:
+fout = 2e+10 Hz
+fref = 2.5e+08 Hz
+N = 80
+Gm = 0.0001 A/V
+KPD_double = 38.1972 V/rad
+SR_R = 3e+10 V/s
+Cmaster = 1e-13 F
+Cslave = 4e-14 F
+tau_PD = 1.6e-09 s
+f_PD_pole = 9.94718e+07 Hz
+Kvco = 1.2e+08 Hz/V = 7.53982e+08 rad/s/V
+Loop filter R1 = 1000 ohm, C1 = 3.5e-10 F, C2 = 3.77e-12 F, Riso = 7500 ohm, Ciso = 5e-13 F
+Loop filter fz = 454728 Hz, fp = 4.26709e+07 Hz, fiso = 4.24413e+07 Hz
+UGBW = 5.54707e+06 Hz
+phase margin = 62.3615 deg
+closed-loop 3-dB bandwidth = 9.99974e+06 Hz
+closed-loop peaking = 0.629246 dB
+Frequency vector = 10000 Hz to 1e+08 Hz, 1601 points
+
+Subblocks:
+- Reference
+- RBUF
+- DSPD
+- Gm
+- Divider
+- Prescaler
+- VCO
+
+Reference
+Input CSV path: /Users/dunnnnn/Homework/pll_matlab/data/ref_noise.csv
+CSV existed: yes
+Input spectrum generated: yes
+Input spectrum note: real CSV data plotted
+Transfer-function plot generated: yes
+Output spectrum generated: yes
+Output spectrum note: real CSV data multiplied by transfer function
+Output jitter 10 kHz to 40 MHz: 8.483804e-15 s = 8.484 fs
+Output jitter 10 kHz to 100 MHz: 8.494911e-15 s = 8.495 fs
+Input spectrum PNG: /Users/dunnnnn/Homework/pll_matlab/results/subblocks/Reference/reference_input_noise.png
+Transfer-function PNG: /Users/dunnnnn/Homework/pll_matlab/results/subblocks/Reference/reference_transfer_function.png
+Output spectrum PNG: /Users/dunnnnn/Homework/pll_matlab/results/subblocks/Reference/reference_output_noise.png
+
+RBUF
+Input CSV path: /Users/dunnnnn/Homework/pll_matlab/data/RBUF.csv
+CSV existed: yes
+Input spectrum generated: yes
+Input spectrum note: real CSV data plotted
+Transfer-function plot generated: yes
+Output spectrum generated: yes
+Output spectrum note: real CSV data multiplied by transfer function
+Output jitter 10 kHz to 40 MHz: 3.163289e-15 s = 3.163 fs
+Output jitter 10 kHz to 100 MHz: 3.166782e-15 s = 3.167 fs
+Input spectrum PNG: /Users/dunnnnn/Homework/pll_matlab/results/subblocks/RBUF/rbuf_input_noise.png
+Transfer-function PNG: /Users/dunnnnn/Homework/pll_matlab/results/subblocks/RBUF/rbuf_transfer_function.png
+Output spectrum PNG: /Users/dunnnnn/Homework/pll_matlab/results/subblocks/RBUF/rbuf_output_noise.png
+
+DSPD
+Input CSV path: /Users/dunnnnn/Homework/pll_matlab/data/dspd_noise.csv
+CSV existed: yes
+Input spectrum generated: yes
+Input spectrum note: real CSV data plotted
+Input-referred spectrum generated: yes
+Input-referred spectrum note: DSPD V^2/Hz divided by |H_PD_double|^2
+Transfer-function plot generated: yes
+Output spectrum generated: yes
+Output spectrum note: DSPD V^2/Hz referred to phase by |H_PD_double|^2, then multiplied by |H_ref|^2
+Output jitter 10 kHz to 40 MHz: 2.774917e-15 s = 2.775 fs
+Output jitter 10 kHz to 100 MHz: 2.775293e-15 s = 2.775 fs
+Input spectrum PNG: /Users/dunnnnn/Homework/pll_matlab/results/subblocks/DSPD/dspd_output_voltage_noise.png
+Input-referred spectrum PNG: /Users/dunnnnn/Homework/pll_matlab/results/subblocks/DSPD/dspd_input_referred_phase_noise.png
+Transfer-function PNG: /Users/dunnnnn/Homework/pll_matlab/results/subblocks/DSPD/dspd_transfer_function.png
+Output spectrum PNG: /Users/dunnnnn/Homework/pll_matlab/results/subblocks/DSPD/dspd_output_referred_phase_noise.png
+
+Gm
+Input CSV path: /Users/dunnnnn/Homework/pll_matlab/data/gm.csv
+CSV existed: yes
+Input spectrum generated: yes
+Input spectrum note: real CSV data plotted
+Input-referred spectrum generated: yes
+Input-referred spectrum note: Gm A^2/Hz divided by Gm^2, then divided by |H_PD_double|^2
+Transfer-function plot generated: yes
+Output spectrum generated: yes
+Output spectrum note: Gm A^2/Hz divided by Gm^2, referred to phase by |H_PD_double|^2, then multiplied by |H_ref|^2
+Output jitter 10 kHz to 40 MHz: 5.379153e-15 s = 5.379 fs
+Output jitter 10 kHz to 100 MHz: 5.380059e-15 s = 5.380 fs
+Input spectrum PNG: /Users/dunnnnn/Homework/pll_matlab/results/subblocks/Gm/gm_output_current_noise.png
+Input-referred spectrum PNG: /Users/dunnnnn/Homework/pll_matlab/results/subblocks/Gm/gm_input_referred_phase_noise.png
+Transfer-function PNG: /Users/dunnnnn/Homework/pll_matlab/results/subblocks/Gm/gm_transfer_function.png
+Output spectrum PNG: /Users/dunnnnn/Homework/pll_matlab/results/subblocks/Gm/gm_output_referred_phase_noise.png
+
+Divider
+Input CSV path: /Users/dunnnnn/Homework/pll_matlab/data/DIV.csv
+CSV existed: yes
+Input spectrum generated: yes
+Input spectrum note: real CSV data plotted
+Transfer-function plot generated: yes
+Output spectrum generated: yes
+Output spectrum note: real CSV data multiplied by transfer function
+Output jitter 10 kHz to 40 MHz: 3.111838e-15 s = 3.112 fs
+Output jitter 10 kHz to 100 MHz: 3.114102e-15 s = 3.114 fs
+Input spectrum PNG: /Users/dunnnnn/Homework/pll_matlab/results/subblocks/Divider/divider_input_referred_noise.png
+Transfer-function PNG: /Users/dunnnnn/Homework/pll_matlab/results/subblocks/Divider/divider_transfer_function.png
+Output spectrum PNG: /Users/dunnnnn/Homework/pll_matlab/results/subblocks/Divider/divider_output_noise.png
+
+Prescaler
+Input CSV path: /Users/dunnnnn/Homework/pll_matlab/data/Prescaler.csv
+CSV existed: yes
+Input spectrum generated: yes
+Input spectrum note: real CSV data plotted
+Transfer-function plot generated: yes
+Output spectrum generated: yes
+Output spectrum note: real CSV data multiplied by transfer function
+Output jitter 10 kHz to 40 MHz: 1.418156e-15 s = 1.418 fs
+Output jitter 10 kHz to 100 MHz: 1.418268e-15 s = 1.418 fs
+Input spectrum PNG: /Users/dunnnnn/Homework/pll_matlab/results/subblocks/Prescaler/prescaler_input_referred_noise.png
+Transfer-function PNG: /Users/dunnnnn/Homework/pll_matlab/results/subblocks/Prescaler/prescaler_transfer_function.png
+Output spectrum PNG: /Users/dunnnnn/Homework/pll_matlab/results/subblocks/Prescaler/prescaler_output_noise.png
+
+VCO
+Input CSV path: /Users/dunnnnn/Homework/pll_matlab/data/VCO.csv
+CSV existed: yes
+Input spectrum generated: yes
+Input spectrum note: real CSV data plotted
+Transfer-function plot generated: yes
+Output spectrum generated: yes
+Output spectrum note: real CSV data multiplied by transfer function
+Output jitter 10 kHz to 40 MHz: 1.253606e-14 s = 12.536 fs
+Output jitter 10 kHz to 100 MHz: 1.276972e-14 s = 12.770 fs
+Input spectrum PNG: /Users/dunnnnn/Homework/pll_matlab/results/subblocks/VCO/vco_free_running_noise.png
+Transfer-function PNG: /Users/dunnnnn/Homework/pll_matlab/results/subblocks/VCO/vco_transfer_function.png
+Output spectrum PNG: /Users/dunnnnn/Homework/pll_matlab/results/subblocks/VCO/vco_output_noise.png
+
+Combined Output:
+Combined plot generated: yes
+Paper-style combined plot generated: yes
+Combined CSV generated: yes
+Combined summary generated: yes
+Combined plot PNG: /Users/dunnnnn/Homework/pll_matlab/results/Output/combined_output_phase_noise.png
+Paper-style combined plot PNG: /Users/dunnnnn/Homework/pll_matlab/results/Output/combined_output_phase_noise_zoomed_paper_style.png
+Combined CSV: /Users/dunnnnn/Homework/pll_matlab/results/Output/combined_output_phase_noise.csv
+Combined summary: /Users/dunnnnn/Homework/pll_matlab/results/Output/combined_output_phase_noise_summary.txt

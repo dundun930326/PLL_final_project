@@ -1,0 +1,29 @@
+PLL Phase Noise and Jitter Summary
+==================================
+
+Assumptions:
+- Built-in example phase-noise data; no external CSV files loaded.
+- Parameter set follows the Zhao-style 20-GHz phase-domain PLL model used in this project.
+- Continuous-time linear charge-pump PLL model; Simulink not used.
+- Phase noise is single-sideband dBc/Hz; phase PSD is rad^2/Hz.
+
+PLL Parameters:
+fout = 2e+10 Hz
+fref = 2.5e+08 Hz
+N = 80
+Gm = 0.0001 A/V
+KPD_double = 38.1972 V/rad
+SR_R = 3e+10 V/s
+Kvco = 1.2e+08 Hz/V = 7.53982e+08 rad/s/V
+Loop filter R1 = 1000 ohm, C1 = 3.5e-10 F, C2 = 3.77e-12 F
+Integration range = 10000 Hz to 4e+07 Hz
+
+Integrated phase variance = 1.720071e-04 rad^2
+Total RMS jitter = 1.043670e-13 s = 104.367 fs
+
+Contributor RMS jitter:
+- Reference: 4.249662e-15 s = 4.250 fs
+- PD: 4.650874e-14 s = 46.509 fs
+- Divider: 9.332782e-14 s = 93.328 fs
+- VCO: 6.323992e-18 s = 0.006 fs
+- ControlVoltage: 1.126530e-15 s = 1.127 fs

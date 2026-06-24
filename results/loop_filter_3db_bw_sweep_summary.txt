@@ -1,0 +1,41 @@
+Loop Filter 3-dB Bandwidth Sweep Summary
+========================================
+
+Scope:
+- Total phase noise was not calculated.
+- Integrated jitter was not calculated.
+- Simulink was not used.
+
+Bandwidth Definitions:
+- Open-loop UGBW: frequency where abs(Hopen) crosses 1.
+- Closed-loop reference-path 3-dB BW: frequency where abs(Href/N) drops to 1/sqrt(2).
+- The design target in this summary is closed-loop 3-dB BW, not UGBW.
+- UGBW is reported only as a diagnostic.
+
+Best candidates by target 3-dB BW:
+target 1e+06 Hz: actual BW3dB=1.00115e+06 Hz, UGBW=886762 Hz, PM=83.085 deg, peak=0.374 dB, R1=5000 ohm, C1=6.3662e-10 F, C2=1.59554e-12 F, Gm=5.62341e-07 A/V, fz=50000 Hz, fp=2e+07 Hz
+target 3e+06 Hz: actual BW3dB=2.98606e+06 Hz, UGBW=2.03529e+06 Hz, PM=70.405 deg, peak=0.515 dB, R1=20000 ohm, C1=5.30516e-11 F, C2=8.9918e-13 F, Gm=3.34965e-07 A/V, fz=150000 Hz, fp=9e+06 Hz
+target 5e+06 Hz: actual BW3dB=5.01185e+06 Hz, UGBW=3.72817e+06 Hz, PM=73.266 deg, peak=0.840 dB, R1=5000 ohm, C1=6.3662e-11 F, C2=6.4305e-13 F, Gm=2.37137e-06 A/V, fz=500000 Hz, fp=5e+07 Hz
+target 1e+07 Hz: actual BW3dB=9.98514e+06 Hz, UGBW=7.02942e+06 Hz, PM=72.807 deg, peak=0.494 dB, R1=2000 ohm, C1=1.59155e-10 F, C2=7.99774e-13 F, Gm=1.12202e-05 A/V, fz=500000 Hz, fp=1e+08 Hz
+
+Recommended candidate for 10 MHz closed-loop 3-dB BW:
+R1 = 2000 ohm
+C1 = 1.59155e-10 F
+C2 = 7.99774e-13 F
+Gm = 1.12202e-05 A/V
+actual closed-loop 3-dB BW = 9.98514e+06 Hz
+UGBW diagnostic = 7.02942e+06 Hz
+phase margin = 72.8071 deg
+closed-loop peaking = 0.493862 dB
+acceptability: PM > 45 deg = yes, peaking < 3 dB = yes
+
+Specific 10 MHz hand-check candidate:
+R1 = 10000 ohm, C1 = 1.59e-11 F, C2 = 3.18e-13 F
+Gm = 1.99526e-06 A/V
+actual closed-loop 3-dB BW = 9.70178e+06 Hz
+UGBW = 6.19757e+06 Hz
+PM = 65.8759 deg
+peaking = 1.06882 dB
+fz = 1.00097e+06 Hz, fp = 5.10497e+07 Hz
+
+Base PLL constants: fref=2.5e+08 Hz, N=10, KPD_double=39.5 V/rad, Kvco=5.02655e+08 rad/s/V.

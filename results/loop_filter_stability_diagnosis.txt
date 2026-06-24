@@ -1,0 +1,32 @@
+Loop Filter Stability Diagnosis
+===============================
+
+Scope:
+- Total output phase noise was not calculated.
+- Integrated jitter was not calculated.
+- Simulink was not used.
+
+Previous design:
+R1 = 10 kOhm, C1 = 1 nF, C2 = 30 pF, Gm = 1 mS
+fz = 15.9 kHz and fp = 546 kHz place the loop-filter pole far below the observed 38.7 MHz UGBW.
+When UGBW is much larger than fp, the loop has already accumulated extra lag from the loop-filter high-frequency pole plus the VCO integrator, PD pole, sampling delay, and sinc droop. That pushes the raw open-loop phase below -180 deg at unity gain, giving negative phase margin.
+This is consistent with a bad loop-filter/Gm choice rather than a KPD double-counting bug: H_PD_double already includes KPD_double and the open-loop expression multiplies it once by Gm, Zlf, Kvco/s, and 1/N.
+
+Hand-check 10 MHz example:
+R1 = 10000 ohm
+C1 = 1.59155e-11 F
+C2 = 3.24806e-13 F
+Gm_required = 3.30195e-06 A/V
+fz = 1e+06 Hz
+fp = 5e+07 Hz
+UGBW = 1e+07 Hz
+PM = 60.0387 deg
+closed-loop 3-dB BW = 1.84766e+07 Hz
+
+Best sweep candidates:
+target 1e+06 Hz: R1=2000 ohm, C1=1.59155e-09 F, C2=2.69754e-11 F, Gm=1.69415e-06 A/V, fz=50000 Hz, fp=3e+06 Hz, UGBW=1e+06 Hz, PM=67.407 deg, 3dB=1.53678e+06 Hz, peak=0.368 dB
+target 3e+06 Hz: R1=2000 ohm, C1=5.30516e-10 F, C2=8.9918e-12 F, Gm=5.08558e-06 A/V, fz=150000 Hz, fp=9e+06 Hz, UGBW=3e+06 Hz, PM=64.815 deg, 3dB=4.88192e+06 Hz, peak=0.380 dB
+target 5e+06 Hz: R1=2000 ohm, C1=3.1831e-10 F, C2=5.39508e-12 F, Gm=8.48638e-06 A/V, fz=250000 Hz, fp=1.5e+07 Hz, UGBW=5e+06 Hz, PM=62.225 deg, 3dB=8.57665e+06 Hz, peak=0.397 dB
+target 1e+07 Hz: R1=50000 ohm, C1=6.3662e-12 F, C2=4.0039e-14 F, Gm=6.45978e-07 A/V, fz=500000 Hz, fp=8e+07 Hz, UGBW=1e+07 Hz, PM=67.072 deg, 3dB=1.68439e+07 Hz, peak=0.377 dB
+
+Base PLL constants: fref=2.5e+08 Hz, N=10, KPD_double=39.5 V/rad, Kvco=5.02655e+08 rad/s/V.
